@@ -69,10 +69,18 @@ def _int_or_none(value):
 # Local files (your PC)
 # ============================================================
 
+ON_STREAMLIT_CLOUD = Path("/mount/src").exists()
+
+
 class LocalStore:
     kind = "local"
-    label = "this computer (data folder)"
-    keeps_api_key = True
+    label = (
+        "the app server's disk (temporary: wiped when the app restarts)"
+        if ON_STREAMLIT_CLOUD else "this computer (data folder)"
+    )
+    # On Streamlit Cloud any visitor could type a key on the Settings page, so
+    # the key comes only from the app's secrets there.
+    keeps_api_key = not ON_STREAMLIT_CLOUD
 
     daily_file = DATA_DIR / "daily_bounce_rates.json"
     settings_file = DATA_DIR / "settings.json"
