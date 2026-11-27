@@ -4049,6 +4049,13 @@ def main(existing_rows=None):
             "environment variable."
         )
 
+    if "…" in INSTANTLY_API_KEY or "..." in INSTANTLY_API_KEY or not INSTANTLY_API_KEY.isascii():
+        raise RuntimeError(
+            "The Instantly API key looks shortened or mistyped (it contains '…' "
+            "or other non-standard characters). Paste the full key into the "
+            "app's Secrets as INSTANTLY_API_KEY."
+        )
+
     session.headers["Authorization"] = f"Bearer {INSTANTLY_API_KEY}"
 
     if END_DATE < START_DATE:
