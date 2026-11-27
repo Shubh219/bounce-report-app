@@ -296,17 +296,18 @@ class SheetStore:
 # Pick the store once per process
 # ============================================================
 
-_STORE_KEY = "_bounce_report_store"
+# Cached per module load, so a code update (which reloads this module) also
+# picks up changed store behavior without restarting the app.
+_STORE = None
 
 
 def get_store():
-    store = getattr(sys, _STORE_KEY, None)
-    if store is None:
+    global _STORE
+    if _STORE is None:
         sheet_id = _secret("GOOGLE_SHEET_ID")
         account = _service_account_info()
-        store = SheetStore(sheet_id, account) if sheet_id and account else LocalStore()
-        setattr(sys, _STORE_KEY, store)
-    return store
+        _STORE = SheetStore(sheet_id, account) if sheet_id and account else LocalStore()
+    return _STORE
 
 
 def rows_for_engine(rows):
