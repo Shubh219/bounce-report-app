@@ -1,0 +1,8 @@
+streamlit>=1.50
+requests
+xlsxwriter
+openpyxl
+pandas
+altair
+gspread>=6
+google-auth

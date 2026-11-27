@@ -1,0 +1,40 @@
+name: Daily bounce report
+
+on:
+  schedule:
+    # 03:30 UTC = 9:00 AM IST, after yesterday's UTC day has ended.
+    - cron: "30 3 * * *"
+  workflow_dispatch: {}
+
+concurrency:
+  group: daily-bounce-report
+  cancel-in-progress: false
+
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - run: pip install -r requirements.txt
+
+      - name: Run report
+        env:
+          INSTANTLY_API_KEY: ${{ secrets.INSTANTLY_API_KEY }}
+          GOOGLE_SHEET_ID: ${{ secrets.GOOGLE_SHEET_ID }}
+          GOOGLE_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_JSON }}
+        run: python scheduled_run.py
+
+      - name: Keep the Excel file
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: bounce-report-excel
+          path: data/runs/report-*.xlsx
+          retention-days: 30
