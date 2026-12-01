@@ -111,9 +111,13 @@ def live_panel():
     running = snap["status"] == "running"
 
     # The run just ended: rerun the whole page so the results below refresh.
+    # Every open tab watching a run remembers it, not only the tab that
+    # clicked Run, so all of them update when it finishes.
     if st.session_state.get("was_running") and not running:
         st.session_state.was_running = False
         st.rerun()
+    if running:
+        st.session_state.was_running = True
 
     with st.container(key="genbox"):
         cols = st.columns([3.2, 1.6, 1], vertical_alignment="center")
